@@ -27,13 +27,22 @@ stringstream test{R"(
 )"};
 
 int64_t solution1(const tinput& data) {
-    return 0;
+    int64_t result{0};
+    return result;
+}
+
+int64_t solution2(const tinput& data) {
+    int64_t result{0};
+    return result;
 }
 
 int main() {
     const auto& testi = parse_input(test);
-    cout << solution1(testi) << endl;
-
     const auto& cini = parse_input(cin);
+
+    cout << solution1(testi) << endl;
     cout << solution1(cini) << endl;
+
+    cout << solution2(testi) << endl;
+    cout << solution2(cini) << endl;
 }

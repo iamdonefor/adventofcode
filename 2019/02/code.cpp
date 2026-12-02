@@ -3,6 +3,8 @@ using namespace std;
 #include <fstream>
 #include "td.h"
 
+bool debugMemory{false};
+
 class tintcode {
 public:
     using taddr = int;
@@ -83,14 +85,17 @@ private:
         switch (mode) {
             case POSITION: {
                 if (trace_ > 2) cout << "mode: " << mode << ", addr: " << addr << endl;
+                if (debugMemory) { cerr << memory_[addr] << ", "; }
                 return memory_[memory_[addr]];
             }
             case RELATIVE: {
                 if (trace_ > 2) cout << "mode: " << mode << ", addr: " << addr << endl;
+                if (debugMemory) { cerr << memory_[addr] + base_ << ", "; }
                 return memory_[memory_[addr] + base_];
             }
             case IMMEDIATE: {
                 if (trace_ > 2) cout << "mode: " << mode << ", addr: " << addr << endl;
+                if (debugMemory) { cerr << addr << ", "; }
                 return memory_[addr];
             }
             default: {
@@ -136,6 +141,7 @@ private:
             }
 
             case OUT: {
+                debugMemory = true;
                 if (ascii_) {
                     tvalue v = fetch<1>(op);
                     os_ << static_cast<char>(v);
@@ -143,6 +149,7 @@ private:
                     os_ << fetch<1>(op) << " ";
                 }
                 ip += 2;
+                debugMemory = false;
                 break;
             }
 
