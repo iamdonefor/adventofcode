@@ -1,8 +1,11 @@
 #pragma once
 
 #include <algorithm>
+#include <array>
 #include <cassert>
+#include <charconv>
 #include <chrono>
+#include <cstdint>
 #include <cstdio>
 #include <deque>
 #include <iomanip>
@@ -23,6 +26,7 @@
 #include <tuple>
 #include <unordered_map>
 #include <unordered_set>
+#include <utility>
 #include <variant>
 #include <vector>
 
@@ -127,8 +131,58 @@ namespace advent {
 
     std::vector<std::string_view> split(std::string_view s, std::string_view by);
 
-    using tcoords = std::array<int64_t, 2>;
-    using tcoords3 = std::array<int64_t, 3>;
+    struct tcoords : std::array<int64_t, 2> {
+        using base = std::array<int64_t, 2>;
+
+        int64_t& y = (*this)[0];
+        int64_t& x = (*this)[1];
+
+        constexpr tcoords() noexcept : base{} {}
+        constexpr tcoords(int64_t y_value, int64_t x_value = 0) noexcept
+            : base{y_value, x_value} {}
+        constexpr tcoords(base values) noexcept : base(values) {}
+
+        // Initialize references against our own storage when copying or moving.
+        constexpr tcoords(const tcoords& other) noexcept : base(other) {}
+        constexpr tcoords(tcoords&& other) noexcept : base(std::move(other)) {}
+
+        constexpr tcoords& operator=(const tcoords& other) noexcept {
+            base::operator=(other);
+            return *this;
+        }
+
+        constexpr tcoords& operator=(tcoords&& other) noexcept {
+            base::operator=(std::move(other));
+            return *this;
+        }
+    };
+
+    struct tcoords3 : std::array<int64_t, 3> {
+        using base = std::array<int64_t, 3>;
+
+        int64_t& x = (*this)[0];
+        int64_t& y = (*this)[1];
+        int64_t& z = (*this)[2];
+
+        constexpr tcoords3() noexcept : base{} {}
+        constexpr tcoords3(int64_t x_value, int64_t y_value = 0, int64_t z_value = 0) noexcept
+            : base{x_value, y_value, z_value} {}
+        constexpr tcoords3(base values) noexcept : base(values) {}
+
+        // Initialize references against our own storage when copying or moving.
+        constexpr tcoords3(const tcoords3& other) noexcept : base(other) {}
+        constexpr tcoords3(tcoords3&& other) noexcept : base(std::move(other)) {}
+
+        constexpr tcoords3& operator=(const tcoords3& other) noexcept {
+            base::operator=(other);
+            return *this;
+        }
+
+        constexpr tcoords3& operator=(tcoords3&& other) noexcept {
+            base::operator=(std::move(other));
+            return *this;
+        }
+    };
 
     tcoords operator+ (const tcoords& l, const tcoords& r);
 
@@ -150,11 +204,20 @@ namespace advent {
     std::ostream& operator << (std::ostream& os, const std::vector<std::vector<T>>& v) {
         if (v.empty() || v.front().empty()) { return os; }
         for (size_t y=0; y<v.size(); ++y) {
-        bool first = true;
         for (size_t x=0; x<v.front().size(); ++x) {
-            os << (first ? "" : ", ") << v[y][x];
+            os << (x ? "" : ", ") << v[y][x];
         }
         os << std::endl;
+        }
+        return os;
+    }
+
+    template <typename T>
+    requires requires(const T& v) { v.begin(); v.end(); v.empty(); } && (!std::is_convertible_v<const T&, std::string_view>)
+    std::ostream& operator << (std::ostream& os, const T& v) {
+        if (v.empty()) { return os; }
+        for (const auto& vv : v) {
+            os << vv << ", ";
         }
         return os;
     }
